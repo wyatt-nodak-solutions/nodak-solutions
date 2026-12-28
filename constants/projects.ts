@@ -13,10 +13,10 @@ export const projects = {
     url: "/work/fargo-apparel",
     live: "https://fargoapparel.com/",
     link: "https://fargoapparel.com/#studio",
-    label: "Custom Design Studio & WordPress integration",
+    label: "Custom Design Studio & WordPress Integration",
     role: "Web design & custom software",
     coverHeight: 1050,
-    title: "See the design before requesting a quote.",
+    title: "See the Design Before Requesting a Quote",
     summary:
       "I built a custom Design Studio for WordPress. Customers can place artwork on a product, check the proof and send several designs in one quote request.",
     need: "To price a custom order, the shop needs to know which design goes on each item, where it belongs and how many of each size to make.",
@@ -30,7 +30,7 @@ export const projects = {
     demo: "Try the live Design Studio",
     screens: [
       [
-        "Design proof",
+        "Design Proof",
         "proof-desktop-pc55-editor",
         "proof-mobile-pc55-closer",
         "Move or resize artwork and lettering before choosing quantities by size. “FARGO” is example lettering entered in the live editor.",
@@ -46,7 +46,7 @@ export const projects = {
         "Fargo Apparel mobile homepage",
       ],
       [
-        "Color selection",
+        "Color Selection",
         "proof-desktop-dt6100-colors",
         "proof-mobile-dt6100-colors",
         "Product-specific colors let a buyer check a design against the garment they want to order.",
@@ -60,10 +60,10 @@ export const projects = {
     url: "/work/print-my-mitts",
     live: null,
     link: null,
-    label: "Product catalog & quote inquiries",
+    label: "Product Catalog & Quote Inquiries",
     role: "Web design & development",
     coverHeight: 960,
-    title: "From comparing styles to requesting a quote.",
+    title: "From Comparing Styles to Requesting a Quote",
     summary:
       "I brought the catalog and inquiry form onto one page so buyers could compare mitts on a phone and send several styles in one quote request.",
     need: "A buyer choosing gifts for a crew needs to compare lining, fit and logo options before asking about a specific style.",

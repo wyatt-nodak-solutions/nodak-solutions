@@ -59,15 +59,15 @@ export default async function CaseStudy({ params }: CaseStudyProps) {
             <h2>{project.title}</h2>
           </div>
           <div className="prose">
-            <h3>What the shop needed</h3>
+            <h3>What the Shop Needed</h3>
             <p>{project.need}</p>
-            <h3>What I built</h3>
+            <h3>What I Built</h3>
             <p>{project.solution}</p>
-            <h3>{project.link ? "What’s live" : "At delivery"}</h3>
+            <h3>{project.link ? "What’s Live" : "At Delivery"}</h3>
             <p>{project.result}</p>
             {project.validation && (
               <>
-                <h3>What I tested</h3>
+                <h3>What I Tested</h3>
                 <p>{project.validation}</p>
               </>
             )}

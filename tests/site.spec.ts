@@ -167,6 +167,58 @@ for (const [i, path] of routes.entries()) {
   );
 }
 
+test("the opening fits the screen and the portfolio follows the card width", async ({
+  page,
+}, info) => {
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const sizes = info.project.name === "desktop"
+    ? [[1440, 900], [1280, 720], [1024, 768], [871, 710], [768, 1024], [701, 800]]
+    : [[390, 844], [390, 664], [320, 568], [375, 667], [430, 932], [667, 375], [844, 390]];
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height });
+    const layout = await page.evaluate(() => {
+      const box = (sel: string) => document.querySelector(sel)!.getBoundingClientRect();
+      const middle = (sel: string) => box(sel).top + box(sel).height / 2;
+      return {
+        bottom: box(".hero").bottom,
+        actions: box(".hero .actions").bottom,
+        spaceAbove: box(".hero .kicker").top - box(".hero").top,
+        waveTop: box(".hero .art").top,
+        waveBottom: box(".hero .art").bottom,
+        introOffset: middle(".services .intro") - middle(".services .split"),
+        pads: [...document.querySelectorAll("main > .section")].map((el) => {
+          const style = getComputedStyle(el);
+          return [style.paddingTop, style.paddingBottom];
+        }).flat(),
+        cards: [...document.querySelectorAll(".caption")].map((el) => {
+          const h3 = el.querySelector("h3")!.getBoundingClientRect();
+          const link = el.querySelector(".under")!.getBoundingClientRect();
+          const desc = el.querySelector("p")!.getBoundingClientRect();
+          return {
+            beside: link.left >= h3.right && link.top < h3.bottom &&
+              link.bottom <= desc.top + 1,
+            below: link.top >= desc.bottom && Math.abs(link.left - h3.left) < 1,
+          };
+        }),
+      };
+    });
+    const label = width + "x" + height;
+    expect.soft(Math.abs(layout.bottom - height), label).toBeLessThan(1.1);
+    expect.soft(layout.actions, label).toBeLessThanOrEqual(height);
+    if (width <= 520 && height > width) {
+      expect.soft(layout.spaceAbove, label).toBeLessThan(height - layout.actions);
+      expect.soft(layout.waveTop, label).toBeGreaterThan(height / 3);
+      expect.soft(Math.abs(layout.waveBottom - layout.bottom), label).toBeLessThan(1.1);
+    }
+    expect.soft(new Set(layout.pads).size, label).toBe(1);
+    if (width >= 871) expect.soft(Math.abs(layout.introOffset), label).toBeLessThan(1);
+    for (const card of layout.cards) {
+      expect.soft(width === 320 || width === 701 ? card.below : card.beside, label).toBe(true);
+    }
+  }
+});
+
 test("larger text keeps navigation and both hero actions usable", async ({
   page,
 }) => {
@@ -181,6 +233,8 @@ test("larger text keeps navigation and both hero actions usable", async ({
         const actions = Array.from(document.querySelectorAll(".hero .actions a"));
         return {
           pageFits: root.scrollWidth <= root.clientWidth,
+          heroFits: document.querySelector(".hero")!.getBoundingClientRect().bottom >=
+            document.querySelector(".hero .actions")!.getBoundingClientRect().bottom,
           logoFits: document.querySelector(".bar .brand")!.clientWidth >= 120,
           actionsFit: actions.length === 2 && actions.every((link) => {
             const range = document.createRange();
@@ -193,7 +247,7 @@ test("larger text keeps navigation and both hero actions usable", async ({
         };
       }, percent);
       expect(metrics, width + "px at " + percent + "%").toEqual({
-        pageFits: true, logoFits: true, actionsFit: true,
+        pageFits: true, heroFits: true, logoFits: true, actionsFit: true,
       });
     }
   }
@@ -203,7 +257,7 @@ test("closing a screenshot returns to its trigger after indirect activation", as
   page,
 }) => {
   await page.goto("/work/fargo-apparel");
-  const panel = page.getByRole("button", { name: "Design proof", exact: true });
+  const panel = page.getByRole("button", { name: "Design Proof", exact: true });
   await panel.press("Enter");
   const thumbnail = page.getByRole("button", {
     name: "Enlarge design proof mobile screenshot",
@@ -218,7 +272,7 @@ test("navigation, keyboard menu and jump links", async ({ page, isMobile }) => {
   await page.goto("/?headline=5&utm_source=review");
   await expect(page.locator("#headlines")).toHaveCount(0);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Better websites. Smarter software.",
+    "Better Websites. Smarter Software.",
   );
   await expect(page.locator(".direct a")).toHaveAttribute(
     "href",
@@ -264,7 +318,7 @@ test("portfolio shows the editor first and credits the original catalog", async 
     "src", /proof-desktop-pc55-editor/,
   );
   await page.goto("/work/fargo-apparel");
-  await expect(page.locator(".tabs [aria-pressed=true]")).toHaveText("Design proof");
+  await expect(page.locator(".tabs [aria-pressed=true]")).toHaveText("Design Proof");
   await expect(page.locator(".prose")).toContainText("33 product families");
   await expect(page.locator(".prose")).toContainText("original artwork unchanged");
   await expect(page.locator('a[href="https://fargoapparel.com/#studio"]')).toHaveCount(1);
@@ -317,7 +371,7 @@ test("both project galleries, details and keyboard focus", async ({ page }) => {
     if (id === 1)
       await page.getByRole("link", { name: /Next case study/ }).click();
   }
-  await page.getByRole("link", { name: "Web design & development" }).click();
+  await page.getByRole("link", { name: "Web Design & Development" }).click();
   await expect(page.locator("h1")).toBeInViewport();
   await page.locator(".crumb a").click();
   await expect(page.locator("#services")).toBeInViewport();
@@ -336,11 +390,11 @@ test("guides answer questions and preselect the right service", async ({
     await page.locator("summary").first().press("Enter");
     await expect(page.locator("details[open] p")).toBeVisible();
     if (i === 4) {
-      await page.getByRole("button", { name: "Schedule change" }).click();
+      await page.getByRole("button", { name: "Schedule Change" }).click();
       await expect(page.locator(".scenario:visible")).toContainText(
         "13th Avenue appointment",
       );
-      await page.getByRole("button", { name: "Quote request" }).click();
+      await page.getByRole("button", { name: "Quote Request" }).click();
       await expect(page.locator(".scenario:visible")).toContainText(
         "West Fargo",
       );

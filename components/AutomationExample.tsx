@@ -4,7 +4,7 @@ import { useState } from "react";
 
 const messages = [
   {
-    label: "Quote request",
+    label: "Quote Request",
     message:
       "Could you give us a price to clean the outside windows at our two West Fargo offices? We’d like both done by June 12. One building is two stories.",
     fields: [
@@ -20,7 +20,7 @@ const messages = [
       "Could you send the address and approximate window count for each office, and let us know which one has two stories? That will help us price both locations and check availability before June 12.",
   },
   {
-    label: "Schedule change",
+    label: "Schedule Change",
     message:
       "We’ve got a staff meeting Thursday morning. Could the crew come after 2 instead? This is for the Main Avenue office. The appointment on 13th Avenue is still fine.",
     fields: [
@@ -40,7 +40,7 @@ export default function AutomationExample() {
   return (
     <div className="wrap inbox" id="inbox">
       <div className="kicker">Illustrative example</div>
-      <h2>From an email to a job brief.</h2>
+      <h2>From an Email to a Job Brief</h2>
       <p>
         AI can pull job details from an email and draft a reply. Your team
         checks the details before anything is sent or booked.
@@ -67,11 +67,11 @@ export default function AutomationExample() {
             hidden={index !== selected}
           >
             <div className="incoming">
-              <h3>Customer email</h3>
+              <h3>Customer Email</h3>
               <blockquote>“{message}”</blockquote>
             </div>
             <div className="brief">
-              <h3>Details for the team</h3>
+              <h3>Details for the Team</h3>
               <dl>
                 {fields.map(([term, value]) => (
                   <div key={term}>
@@ -80,7 +80,7 @@ export default function AutomationExample() {
                   </div>
                 ))}
               </dl>
-              <h3>Draft reply for review</h3>
+              <h3>Draft Reply for Review</h3>
               <p>{reply}</p>
             </div>
           </div>

@@ -85,7 +85,7 @@ export default function Inquiry() {
           <div className="kicker" id="confirmation-title">
             Inquiry sent
           </div>
-          <h3>Thanks for the details.</h3>
+          <h3>Thanks for the Details.</h3>
           <p id="confirmation-detail">I’ll follow up by email.</p>
           <button
             className="button"

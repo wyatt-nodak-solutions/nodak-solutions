@@ -109,8 +109,8 @@ export default function Home() {
             <span className="location">Fargo, ND</span>
           </div>
           <h1>
-            Better websites.
-            <br className="wide-break" /> <span>Smarter software.</span>
+            Better Websites.
+            <br className="wide-break" /> <span>Smarter Software.</span>
           </h1>
           <p>
             Web design, custom software and AI automation that make it easier to
@@ -122,12 +122,21 @@ export default function Home() {
             </a>
             <a className="secondary" href="#work">
               View work
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path
+                  d="M10 3v14m-6-6 6 6 6-6"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
             </a>
           </div>
         </div>
       </section>
-      <section id="work" className="work wrap">
-        <h2 className="work-top">Selected work</h2>
+      <section id="work" className="work wrap section">
+        <h2 className="section-title">Selected Work</h2>
         <div className="projects">
           {Object.entries(projects).map(([id, p]) => (
             <Link key={id} className={"project " + id} href={p.url}>
@@ -142,10 +151,8 @@ export default function Home() {
                 />
               </div>
               <div className="caption">
-                <div>
-                  <h3>{p.name}</h3>
-                  <p>{p.label}</p>
-                </div>
+                <h3>{p.name}</h3>
+                <p>{p.label}</p>
                 <span className="under">View case study</span>
               </div>
             </Link>
@@ -156,7 +163,7 @@ export default function Home() {
         <div className="wrap split">
           <div className="intro">
             <div className="kicker">Services</div>
-            <h2>Where I can help.</h2>
+            <h2>Where I Can Help</h2>
             <p>
               Start with the task you want to make easier. I’ll help you decide
               what’s worth building.
@@ -201,8 +208,8 @@ export default function Home() {
           </div>
         </div>
       </section>
-      <section className="process wrap" id="process">
-        <h2 className="kicker">How it works</h2>
+      <section className="process wrap section" id="process">
+        <h2 className="section-title">How It Works</h2>
         <div className="steps">
           {steps.map(([name, copy]) => (
             <article key={name}>
@@ -216,7 +223,7 @@ export default function Home() {
         <div className="wrap contact-grid">
           <div>
             <div className="kicker">Discuss a project</div>
-            <h2>What would you like to make easier?</h2>
+            <h2>What Would You Like to Make Easier?</h2>
             <p>
               Tell me what happens today and how you’d like it to work. A few
               sentences are enough.

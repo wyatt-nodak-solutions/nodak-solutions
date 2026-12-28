@@ -111,7 +111,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
       </section>
       <section className="paper section">
         <div className="wrap split">
-          <h2>Common questions</h2>
+          <h2>Common Questions</h2>
           <div>
             {guide.questions.map(([question, answer]) => (
               <details key={question}>
@@ -123,7 +123,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
         </div>
       </section>
       <div className="wrap closing">
-        <h2>Tell me about your project.</h2>
+        <h2>Tell Me About Your Project</h2>
         <a className="button" href={contact}>
           Discuss a project
         </a>
