@@ -1263,6 +1263,10 @@ details p {
       linear-gradient(110deg, #050d1955, transparent),
       linear-gradient(var(--base) 22%, #050d19df 49%, transparent 81%);
   }
+  /* Leave room for Safari's floating toolbar outside the hero's layout. */
+  .hero + .work {
+    margin-block-start: 2rem;
+  }
 }
 @media (max-width: 375px) {
   .header-button {

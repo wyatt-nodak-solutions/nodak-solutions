@@ -186,6 +186,8 @@ test("the opening fits the screen and the portfolio follows the card width", asy
         spaceAbove: box(".hero .kicker").top - box(".hero").top,
         waveTop: box(".hero .art").top,
         waveBottom: box(".hero .art").bottom,
+        workTop: box("#work").top,
+        workTitle: box("#work h2").top,
         introOffset: middle(".services .intro") - middle(".services .split"),
         pads: [...document.querySelectorAll("main > .section")].map((el) => {
           const style = getComputedStyle(el);
@@ -210,6 +212,10 @@ test("the opening fits the screen and the portfolio follows the card width", asy
       expect.soft(layout.spaceAbove, label).toBeLessThan(height - layout.actions);
       expect.soft(layout.waveTop, label).toBeGreaterThan(height / 3);
       expect.soft(Math.abs(layout.waveBottom - layout.bottom), label).toBeLessThan(1.1);
+      // Allow for the strip visible behind the floating browser toolbar.
+      expect.soft(layout.workTitle - height, label).toBeGreaterThanOrEqual(96);
+    } else {
+      expect.soft(Math.abs(layout.workTop - layout.bottom), label).toBeLessThan(1);
     }
     expect.soft(new Set(layout.pads).size, label).toBe(1);
     if (width >= 871) expect.soft(Math.abs(layout.introOffset), label).toBeLessThan(1);
@@ -304,7 +310,7 @@ test("navigation, keyboard menu and jump links", async ({ page, isMobile }) => {
   await page.locator("footer .brand").click();
   await expect(page.locator(".hero h1")).toBeInViewport();
   await page.getByText("View work", { exact: true }).click();
-  await expect(page.locator("#work")).toBeInViewport();
+  await expect(page.locator("#work h2")).toBeInViewport({ ratio: 1 });
 });
 
 test("portfolio shows the editor first and credits the original catalog", async ({
