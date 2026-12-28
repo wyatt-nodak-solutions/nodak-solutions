@@ -43,9 +43,11 @@ export default async function CaseStudy({ params }: CaseStudyProps) {
         </div>
         <h1>{project.name}</h1>
         <p>{project.summary}</p>
-        <a className="under" href={project.live} target="_blank" rel="noopener">
-          Visit {project.name}
-        </a>
+        {project.live && (
+          <a className="under" href={project.live} target="_blank" rel="noopener">
+            Visit {project.name}
+          </a>
+        )}
       </div>
 
       <ProjectGallery key={project.url} screens={project.screens} />
@@ -63,6 +65,12 @@ export default async function CaseStudy({ params }: CaseStudyProps) {
             <p>{project.solution}</p>
             <h3>{project.link ? "What’s live" : "At delivery"}</h3>
             <p>{project.result}</p>
+            {project.validation && (
+              <>
+                <h3>What I tested</h3>
+                <p>{project.validation}</p>
+              </>
+            )}
             {project.link && (
               <a
                 className="under"

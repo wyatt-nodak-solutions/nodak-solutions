@@ -4,7 +4,7 @@ export const services = {
     title: "Web design & development",
     url: "/services/web-design",
     summary:
-      "Help people find the right product, request a quote or place an order. I design and rebuild business websites, catalogs and online stores for any screen.",
+      "I build websites, catalogs and online stores that help people find what they need on any screen. Your team can update everyday content without editing code.",
     linkText: "Explore web design",
   },
   ai: {

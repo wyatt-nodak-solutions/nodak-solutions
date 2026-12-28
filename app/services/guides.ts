@@ -114,7 +114,7 @@ export const guides = {
     ],
     example: {
       project: "fargo",
-      screen: 2,
+      screen: 0,
       height: 1050,
       title: "One quote for several designs.",
       intro:

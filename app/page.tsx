@@ -21,11 +21,11 @@ const steps = [
   ],
   [
     "Build",
-    "I’ll put a working version in your hands early. We’ll try it with a real example and adjust what gets in the way.",
+    "I’ll share a working version early. We’ll try a real task on a phone and with a keyboard, then fix the steps that slow people down.",
   ],
   [
     "Launch",
-    "We’ll check the important steps together. Once you approve, I’ll launch the project and show you how to manage it.",
+    "Once you approve, I’ll launch the project, walk your team through everyday updates and leave you with a guide you can use later.",
   ],
 ] as const;
 
@@ -133,9 +133,9 @@ export default function Home() {
             <Link key={id} className={"project " + id} href={p.url}>
               <div className="frame">
                 <Image
-                  src={"/assets/" + p.file + "-desktop-home.webp"}
+                  src={`/assets/${p.screens[0][1]}.webp`}
                   width={1440}
-                  height={960}
+                  height={p.coverHeight}
                   alt={p.screens[0][4]}
                   sizes="(max-width: 700px) 79vw, (max-width: 1440px) 38vw, 535px"
                   quality={82}
@@ -188,15 +188,15 @@ export default function Home() {
               building your project.
             </p>
             <p>
-              I’m Wyatt Cuypers, a software engineer based in Fargo, North
-              Dakota. Since graduating from North Dakota State University in
-              2023, I’ve built mobile apps with offline features, interactive
-              maps and the services behind them.
+              I’m Wyatt Cuypers, a software engineer in Fargo, North Dakota.
+              I graduated from North Dakota State University in 2023 and am
+              pursuing an M.S. in Software and Security Engineering there.
             </p>
             <p>
-              Show me how a customer places an order or how you track a job
-              today. That’s where I start when I design the tools you’ll use
-              tomorrow.
+              I’ve built mobile apps that work offline, interactive maps and
+              custom WordPress tools. For Fargo Apparel, I connected the design
+              customers see on screen to the artwork and quantities the shop
+              needs to price each order.
             </p>
           </div>
         </div>

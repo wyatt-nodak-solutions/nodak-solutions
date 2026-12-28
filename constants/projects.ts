@@ -13,20 +13,30 @@ export const projects = {
     url: "/work/fargo-apparel",
     live: "https://fargoapparel.com/",
     link: "https://fargoapparel.com/#studio",
-    label: "Homepage & custom Design Studio",
+    label: "Custom Design Studio & WordPress integration",
     role: "Web design & custom software",
-    file: "fa",
+    coverHeight: 1050,
     title: "See the design before requesting a quote.",
     summary:
-      "Choose a shirt, add artwork and check the proof. A custom Design Studio keeps every design, size and quantity together in one request.",
+      "I built a custom Design Studio for WordPress. Customers can place artwork on a product, check the proof and send several designs in one quote request.",
     need: "To price a custom order, the shop needs to know which design goes on each item, where it belongs and how many of each size to make.",
     solution:
-      "I redesigned the homepage and built a Design Studio where customers choose a product and color, upload artwork and position lettering on a proof.",
+      "I redesigned the homepage and built a WordPress plugin that connects the Design Studio to the shop’s quote process. Customers can move and resize artwork, add lettering and choose quantities by size.",
     result:
-      "A customer can request a quote for shirts and hats together. The shop sees each product’s proof, artwork and quantities by size in one place.",
+      "A buyer can send shirts and hats in one request. In WordPress, the shop can retrieve the original artwork, proof and size breakdown for each item.",
+    validation:
+      "The catalog covered 33 product families. I tested a single quote with shirts in two sizes and an engraved mug, then verified that the shop could download the original artwork unchanged.",
     related: "custom",
     demo: "Try the live Design Studio",
     screens: [
+      [
+        "Design proof",
+        "proof-desktop-pc55-editor",
+        "proof-mobile-pc55-closer",
+        "Move or resize artwork and lettering before choosing quantities by size. “FARGO” is example lettering entered in the live editor.",
+        "Design proof, lettering controls and sizes for a red shirt",
+        "Mobile proof with sample lettering on a red shirt",
+      ],
       [
         "Homepage",
         "fa-desktop-home",
@@ -43,32 +53,25 @@ export const projects = {
         "Hoodie color selector on the desktop designer",
         "Hoodie options on a phone",
       ],
-      [
-        "Design proof",
-        "proof-desktop-pc55-editor",
-        "proof-mobile-pc55-closer",
-        "Move or resize artwork and lettering before choosing quantities by size. “FARGO” is example lettering entered in the live editor.",
-        "Design proof, lettering controls and sizes for a red shirt",
-        "Mobile proof with sample lettering on a red shirt",
-      ],
     ],
   },
   mitts: {
     name: "Print My Mitts",
     url: "/work/print-my-mitts",
-    live: "https://www.printmymitts.com/",
+    live: null,
     link: null,
     label: "Product catalog & quote inquiries",
     role: "Web design & development",
-    file: "mitts",
+    coverHeight: 960,
     title: "From comparing styles to requesting a quote.",
     summary:
-      "I built a mobile catalog that let buyers compare mitts and add several styles to one quote request.",
+      "I brought the catalog and inquiry form onto one page so buyers could compare mitts on a phone and send several styles in one quote request.",
     need: "A buyer choosing gifts for a crew needs to compare lining, fit and logo options before asking about a specific style.",
     solution:
-      "I brought the catalog and quote form onto one responsive page. Buyers could check product details and return to the same spot in the catalog.",
+      "For the same client behind Fargo Apparel, I built a responsive catalog with product details that opened in place. I redirected the old page addresses to the new catalog.",
     result:
       "The form carried over each selected style. Buyers could add quantities, sizing notes and a deadline, then review the request before sending it.",
+    validation: null,
     related: "web",
     demo: null,
     screens: [
@@ -76,8 +79,8 @@ export const projects = {
         "Homepage",
         "mitts-desktop-home",
         "mitts-mobile-home",
-        "The homepage at delivery gave buyers two starting points. They could compare products or start a quote.",
-        "Print My Mitts homepage with outdoor winter photography",
+        "Print My Mitts homepage as delivered in 2026. Buyers could browse the catalog or start a quote.",
+        "Print My Mitts homepage as delivered in 2026, with outdoor winter photography",
         "Print My Mitts mobile homepage",
       ],
       [

@@ -253,6 +253,30 @@ test("navigation, keyboard menu and jump links", async ({ page, isMobile }) => {
   await expect(page.locator("#work")).toBeInViewport();
 });
 
+test("portfolio shows the editor first and credits the original catalog", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator("#about")).toContainText(
+    "M.S. in Software and Security Engineering",
+  );
+  await expect(page.locator("#work .fargo img")).toHaveAttribute(
+    "src", /proof-desktop-pc55-editor/,
+  );
+  await page.goto("/work/fargo-apparel");
+  await expect(page.locator(".tabs [aria-pressed=true]")).toHaveText("Design proof");
+  await expect(page.locator(".prose")).toContainText("33 product families");
+  await expect(page.locator(".prose")).toContainText("original artwork unchanged");
+  await expect(page.locator('a[href="https://fargoapparel.com/#studio"]')).toHaveCount(1);
+  await page.goto("/services/custom-software");
+  await expect(page.locator(".example .fargo img")).toHaveAttribute(
+    "src", /proof-desktop-pc55-editor/,
+  );
+  await page.goto("/work/print-my-mitts");
+  await expect(page.locator("figure:visible figcaption")).toContainText("as delivered in 2026");
+  await expect(page.locator('a[href*="printmymitts.com"]')).toHaveCount(0);
+});
+
 test("both project galleries, details and keyboard focus", async ({ page }) => {
   await page.goto("/");
   await page
@@ -380,6 +404,7 @@ test("bison favicons and phone shortcuts are available at the declared sizes", a
 }) => {
   const manifest = await (await request.get("/manifest.webmanifest")).json();
   expect(manifest.name).toBe("NoDak Solutions");
+  expect(manifest.short_name).toBe("NoDak Solutions");
   expect(manifest.icons).toHaveLength(3);
   expect(manifest.icons).toContainEqual(
     expect.objectContaining({ purpose: "maskable", sizes: "512x512" }),
