@@ -1,50 +1,80 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import SectionLink from "@/components/SectionLink";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import ChatBot from "@/components/ChatBot";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import Logo from "@/components/Logo";
+import Header from "@/components/Header";
+import { sections } from "@/constants/navigation";
+import { origin, isPreview, pages } from "@/lib/metadata";
+import SiteAnalytics from "@/components/SiteAnalytics";
 
 export const metadata: Metadata = {
-  title: "NoDak Solutions | Web Development & AI Services",
-  description:
-    "Full-stack web development and AI integration services in North Dakota. Custom websites, web applications, AI chatbots, and automation solutions for businesses.",
-  keywords: [
-    "web development",
-    "North Dakota",
-    "freelance developer",
-    "Next.js",
-    "React",
-    "Fargo",
-    "Software",
-    "Fargo Software",
-    "Software Fargo",
-    "AI integration",
-    "chatbots",
-    "AI automation",
-  ],
+  metadataBase: new URL(origin),
+  title: "NoDak Solutions",
+  robots: isPreview
+    ? { index: false, follow: false }
+    : { index: true, follow: true },
 };
+export const viewport: Viewport = { themeColor: "#050d19" };
 
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        {children}
-        <ChatBot />
+    <html lang="en" data-scroll-behavior="smooth">
+      <head>
+        <link
+          rel="preload"
+          href="/assets/saira-latin.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          href="/assets/DMSans_400Regular.woff"
+          as="font"
+          type="font/woff"
+          crossOrigin="anonymous"
+        />
+      </head>
+      <body id="home">
+        <a href="#main" className="skip">
+          Skip to content
+        </a>
+        <Header />
+        <main id="main" tabIndex={-1}>
+          {children}
+        </main>
+        <footer>
+          <div className="wrap">
+            <div className="footerNav">
+              <Logo />
+              <nav aria-label="Footer">
+                {sections.map(([id, label]) => (
+                  <SectionLink key={id} section={id}>
+                    {label}
+                  </SectionLink>
+                ))}
+                <SectionLink section="contact">Contact</SectionLink>
+              </nav>
+              <div className="social">
+                <a href="https://www.linkedin.com/in/wyatt-cuypers/">
+                  LinkedIn
+                </a>
+                <a href="https://github.com/wyatt-nodak-solutions">GitHub</a>
+              </div>
+            </div>
+            <div className="fine">
+              <span>© {new Date().getFullYear()} NoDak Solutions LLC</span>
+              <span>Fargo, North Dakota</span>
+            </div>
+          </div>
+        </footer>
+        {process.env.VERCEL_ENV === "production" && (
+          <SiteAnalytics site={origin} paths={Object.keys(pages)} />
+        )}
       </body>
     </html>
   );

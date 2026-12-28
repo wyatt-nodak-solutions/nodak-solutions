@@ -1,0 +1,399 @@
+import { test, expect, type Page } from "@playwright/test";
+import { AxeBuilder } from "@axe-core/playwright";
+import { resolve } from "node:path";
+import { mkdirSync } from "node:fs";
+
+const origin = "https://www.nodaksolutions.com";
+const routes = [
+  "/",
+  "/work/fargo-apparel",
+  "/work/print-my-mitts",
+  "/services/web-design",
+  "/services/ai-automation",
+  "/services/custom-software",
+];
+const types = ["", "custom", "web", "web", "ai", "custom"];
+const qaDir = process.env.CAPTURE_DIR;
+
+async function checkAccessibility(page: Page) {
+  const findings = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect
+    .soft(
+      findings.violations.map((v) => [
+        v.id,
+        v.nodes.map((n) => [n.target, n.failureSummary]),
+      ]),
+    )
+    .toEqual([]);
+}
+
+for (const [i, path] of routes.entries()) {
+  test(
+    path + " renders without overflow or accessibility errors",
+    async ({ page }, info) => {
+      const errors: string[] = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      page.on("response", (res) => {
+        if (res.status() >= 400) errors.push(res.url());
+      });
+      const result = await page.goto(path);
+      expect(result?.status()).toBe(200);
+      await expect(page.locator('script[src*="/insights/"]')).toHaveCount(0);
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+      });
+      await expect(page.locator("main h1")).toHaveCount(1);
+      const logos = page.locator(".brand img");
+      await expect(logos).toHaveCount(2);
+      await logos.evaluateAll((images) =>
+        Promise.all(
+          images.map((image) => (image as HTMLImageElement).decode()),
+        ),
+      );
+      for (const logo of await logos.all()) {
+        await expect(logo).toHaveAttribute("src", "/nodak-solutions-logo.svg");
+      }
+      const headings = page.locator("main :is(h1, h2, h3):not(.kicker)");
+      expect(
+        await headings.evaluateAll((nodes) =>
+          nodes.every((el) => {
+            const style = getComputedStyle(el);
+            return (
+              style.fontFamily.startsWith("Saira") && style.fontWeight === "550"
+            );
+          }),
+        ),
+      ).toBe(true);
+      if (!i) {
+        await expect(page.locator(".hero p")).toHaveCSS("font-family", /^DM,/);
+        const identity = await page
+          .locator('script[type="application/ld+json"]')
+          .textContent();
+        expect(JSON.parse(identity!).logo).toBe(
+          origin + "/nodak-solutions-logo.svg",
+        );
+      }
+      expect(
+        new URL(
+          (await page.locator("link[rel=canonical]").getAttribute("href"))!,
+        ).href,
+      ).toBe(origin + path);
+      await expect(page.locator("meta[name=description]")).toHaveAttribute(
+        "content",
+        /.{60,}/,
+      );
+      await expect(page.locator("body")).not.toContainText(
+        /Preview only|IONOS|jacket count|Two projects for one|Compare headlines|—/i,
+      );
+      await expect(page.locator("header .header-button")).toHaveAttribute(
+        "href",
+        types[i] ? "/?project=" + types[i] + "#contact" : "#contact",
+      );
+      const sources = await page
+        .locator("img")
+        .evaluateAll((els) => els.map((el) => el.getAttribute("src")));
+      expect(sources.every((src) => src?.startsWith("/"))).toBeTruthy();
+      const links = await page
+        .locator("a")
+        .evaluateAll((els) => els.map((el) => el.getAttribute("href")!));
+      for (const href of links) {
+        if (!href.startsWith("/") && !href.startsWith("#")) continue;
+        const u = new URL(href, origin + path);
+        expect(routes).toContain(u.pathname);
+        if (u.hash && u.pathname === path)
+          await expect(page.locator(u.hash)).toHaveCount(1);
+      }
+      await checkAccessibility(page);
+      if (qaDir) {
+        mkdirSync(qaDir, { recursive: true });
+        await page.evaluate(async () => {
+          const imgs = Array.from(document.images).filter(
+            (el) => el.offsetWidth > 0,
+          );
+          for (const img of imgs) {
+            img.loading = "eager";
+            await img.decode();
+          }
+        });
+        await page.screenshot({
+          path: resolve(
+            qaDir,
+            info.project.name +
+              "-" +
+              (path.split("/").pop() || "home") +
+              ".png",
+          ),
+          fullPage: true,
+          animations: "disabled",
+        });
+      }
+      for (const width of info.project.name === "desktop"
+        ? [1440, 1024, 871, 768, 701]
+        : [390, 320, 360, 430, 520, 700]) {
+        await page.setViewportSize({ width, height: 850 });
+        const metrics = await page.evaluate(() => ({
+          width: innerWidth,
+          content: document.documentElement.scrollWidth,
+        }));
+        expect
+          .soft(metrics.content, "overflow at " + width)
+          .toBeLessThanOrEqual(metrics.width);
+        if (!i) {
+          const lines = await page
+            .locator("h1")
+            .evaluate((el) =>
+              Math.round(
+                el.getBoundingClientRect().height /
+                  parseFloat(getComputedStyle(el).lineHeight),
+              ),
+            );
+          expect.soft(lines, "headline at " + width).toBe(2);
+        }
+      }
+      expect(errors).toEqual([]);
+    },
+  );
+}
+
+test("larger text keeps navigation and both hero actions usable", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 375, 390, 430, 521, 667, 844, 871, 932, 1024]) {
+    await page.setViewportSize({ width, height: width < 521 ? 844 : 390 });
+    for (const percent of [150, 200]) {
+      const metrics = await page.evaluate((size) => {
+        document.documentElement.style.fontSize = size + "%";
+        const root = document.documentElement;
+        const actions = Array.from(document.querySelectorAll(".hero .actions a"));
+        return {
+          pageFits: root.scrollWidth <= root.clientWidth,
+          logoFits: document.querySelector(".bar .brand")!.clientWidth >= 120,
+          actionsFit: actions.length === 2 && actions.every((link) => {
+            const range = document.createRange();
+            range.selectNodeContents(link);
+            const label = range.getBoundingClientRect();
+            const button = link.getBoundingClientRect();
+            return label.left >= button.left && label.right <= button.right &&
+              button.left >= 0 && button.right <= root.clientWidth;
+          }),
+        };
+      }, percent);
+      expect(metrics, width + "px at " + percent + "%").toEqual({
+        pageFits: true, logoFits: true, actionsFit: true,
+      });
+    }
+  }
+});
+
+test("closing a screenshot returns to its trigger after indirect activation", async ({
+  page,
+}) => {
+  await page.goto("/work/fargo-apparel");
+  const panel = page.getByRole("button", { name: "Design proof", exact: true });
+  await panel.press("Enter");
+  const thumbnail = page.getByRole("button", {
+    name: "Enlarge design proof mobile screenshot",
+  });
+  // Activate without first moving DOM focus from the panel selector.
+  await thumbnail.evaluate((button: HTMLButtonElement) => button.click());
+  await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
+  await expect(thumbnail).toBeFocused();
+});
+
+test("navigation, keyboard menu and jump links", async ({ page, isMobile }) => {
+  await page.goto("/?headline=5&utm_source=review");
+  await expect(page.locator("#headlines")).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Better websites. Smarter software.",
+  );
+  await expect(page.locator(".direct a")).toHaveAttribute(
+    "href",
+    "mailto:wyatt@nodaksolutions.com",
+  );
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".skip")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("main")).toBeFocused();
+  if (isMobile) {
+    const toggle = page.getByRole("button", { name: "Open menu" });
+    await toggle.click();
+    await expect(page.locator("header nav")).toBeVisible();
+    await checkAccessibility(page);
+    await page.keyboard.press("Escape");
+    await expect(toggle).toBeFocused();
+    await toggle.press("Enter");
+    await page.keyboard.press("Tab");
+    await expect(page.locator("header nav a").first()).toBeFocused();
+  }
+  await page.locator("header nav").getByText("About", { exact: true }).click();
+  await expect(page.locator("#about")).toBeInViewport();
+  await expect(page).toHaveURL(/utm_source=review#about$/);
+  if (isMobile) await expect(page.locator("header nav")).toBeHidden();
+  for (const id of ["process", "services", "work", "contact"]) {
+    await page.locator('footer a[href="#' + id + '"]').click();
+    await expect(page.locator("#" + id)).toBeInViewport();
+  }
+  await page.locator("footer .brand").click();
+  await expect(page.locator(".hero h1")).toBeInViewport();
+  await page.getByText("View work", { exact: true }).click();
+  await expect(page.locator("#work")).toBeInViewport();
+});
+
+test("both project galleries, details and keyboard focus", async ({ page }) => {
+  await page.goto("/");
+  await page
+    .getByRole("link", { name: /Fargo Apparel.*View case study/ })
+    .click();
+  for (const id of [1, 2]) {
+    await expect(page).toHaveURL(routes[id]);
+    for (let n = 0; n < 3; n++) {
+      const control = page.locator(".tabs button").nth(n);
+      await control.click();
+      await expect(control).toHaveAttribute("aria-pressed", "true");
+      const active = page.locator("figure:visible");
+      await expect(active).toHaveCount(1);
+      await expect(active).toHaveAttribute("id", "screen-" + n);
+      const images = active.getByRole("button");
+      for (const j of [0, 1]) {
+        const btn = images.nth(j);
+        await btn.press("Enter");
+        const viewer = page.getByRole("dialog");
+        await expect(viewer).toBeVisible();
+        const thumbnail = await btn.locator("img").getAttribute("src");
+        const original = new URL(thumbnail!, origin).searchParams.get("url");
+        expect(original).toMatch(/^\/assets\//);
+        await expect(viewer.locator("img")).toHaveAttribute("src", original!);
+        await expect
+          .poll(() =>
+            viewer
+              .locator("img")
+              .evaluate((img) => (img as HTMLImageElement).naturalWidth),
+          )
+          .toBeGreaterThan(0);
+        if (!j) await page.keyboard.press("Escape");
+        else await viewer.getByRole("button").click();
+        await expect(viewer).toBeHidden();
+        await expect(btn).toBeFocused();
+      }
+    }
+    if (id === 1)
+      await page.getByRole("link", { name: /Next case study/ }).click();
+  }
+  await page.getByRole("link", { name: "Web design & development" }).click();
+  await expect(page.locator("h1")).toBeInViewport();
+  await page.locator(".crumb a").click();
+  await expect(page.locator("#services")).toBeInViewport();
+});
+
+test("guides answer questions and preselect the right service", async ({
+  page,
+}) => {
+  for (const i of [3, 4, 5]) {
+    await page.goto("/#services");
+    await page
+      .locator("a.service")
+      .nth(i - 3)
+      .click();
+    await expect(page).toHaveURL(routes[i]);
+    await page.locator("summary").first().press("Enter");
+    await expect(page.locator("details[open] p")).toBeVisible();
+    if (i === 4) {
+      await page.getByRole("button", { name: "Schedule change" }).click();
+      await expect(page.locator(".scenario:visible")).toContainText(
+        "13th Avenue appointment",
+      );
+      await page.getByRole("button", { name: "Quote request" }).click();
+      await expect(page.locator(".scenario:visible")).toContainText(
+        "West Fargo",
+      );
+    }
+    await page.locator("main .button").first().click();
+    await expect(page.locator("#contact")).toBeInViewport();
+    await expect(page.locator("select")).toHaveValue(types[i]);
+  }
+});
+
+test("a failed inquiry keeps the draft and a retry reaches local SMTP", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".hero .button").click();
+  await expect(page.locator("#contact")).toBeInViewport();
+  const submit = page.getByRole("button", { name: "Send project inquiry" });
+  await submit.click();
+  await expect(page.locator("input[name=name]")).toBeFocused();
+  await page.getByLabel("Your name").fill("Test Prospect");
+  await page.getByLabel("Email", { exact: true }).fill("customer@example.test");
+  await page.getByLabel("Project goals").fill("   ");
+  await submit.click();
+  await expect(page.getByLabel("Project goals")).toBeFocused();
+  await page.getByLabel("Project goals").fill("Build a project tracker.");
+  await page.getByLabel("Project type").selectOption("mix");
+  await page.getByLabel("Budget range").fill("Flexible");
+  await page.getByLabel("Timeline").fill("This spring");
+  await page.route(
+    "**/api/inquiry",
+    (r) => r.fulfill({ status: 502, json: { error: "Temporary error" } }),
+    { times: 1 },
+  );
+  await submit.click();
+  await expect(page.locator("#inquiry").getByRole("alert")).toContainText(
+    "Your draft is still here.",
+  );
+  await expect(
+    page.getByRole("alert", { name: /Your draft is still here/ }),
+  ).toBeFocused();
+  await expect(page.getByLabel("Project goals")).toHaveValue(
+    "Build a project tracker.",
+  );
+  await expect(page.getByLabel("Timeline")).toHaveValue("This spring");
+  const delivered = page.waitForResponse((r) =>
+    r.url().endsWith("/api/inquiry"),
+  );
+  await submit.click();
+  expect((await delivered).status()).toBe(200);
+  const confirmation = page.getByRole("status", { name: "Inquiry sent" });
+  await expect(confirmation).toBeFocused();
+  await expect(confirmation).toHaveAccessibleDescription(
+    "I’ll follow up by email.",
+  );
+  await page.getByRole("button", { name: "Send another inquiry" }).click();
+  await expect(page.getByLabel("Your name")).toHaveValue("");
+});
+
+test("sitemap, social previews and fallback pages", async ({
+  request,
+  page,
+}) => {
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(await (await request.get("/robots.txt")).text()).toContain(
+    "Sitemap: " + origin + "/sitemap.xml",
+  );
+  const images = new Set<string>();
+  const titles = new Set<string>();
+  for (const path of routes) {
+    expect(sitemap).toContain("<loc>" + origin + path + "</loc>");
+    await page.goto(path);
+    titles.add(await page.title());
+    const url = (await page
+      .locator('meta[property="og:image"]')
+      .getAttribute("content"))!;
+    expect(url.startsWith(origin + "/share/")).toBeTruthy();
+    const response = await request.get(new URL(url).pathname);
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toMatch(/image\/png/i);
+    const bytes = await response.body();
+    expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([
+      1200, 630,
+    ]);
+    images.add(url);
+  }
+  expect(images.size).toBe(6);
+  expect(titles.size).toBe(6);
+  expect((await request.get("/work/missing")).status()).toBe(404);
+  expect((await request.get("/services/missing")).status()).toBe(404);
+});

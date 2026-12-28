@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# NoDak Solutions
 
-## Getting Started
+Next.js App Router website for an independent software firm in Fargo. The six marketing routes, sitemap, robots file and six Open Graph cards are generated during the build. The project inquiry endpoint runs on the server.
 
-First, run the development server:
+## Local review
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Use Node 24 and npm. To review the compiled app with email confined to an in-memory SMTP sink, use the following commands. The local server needs OpenSSL with support for the -addext flag. It only listens on 127.0.0.1.
+
+```sh
+npm ci
+npm run build
+npm run review
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://127.0.0.1:3433/ and use fictional details for tests. Stop the server with Ctrl+C before running browser tests. The review command overrides mail settings. For development with live reloading use `npm run dev`. Regular dev and production servers use the supplied environment and can send real email if configured.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```sh
+npx playwright install chromium webkit
+TEST_WEBKIT=1 npm run check
+```
 
-## Learn More
+The check runs lint, a production build with TypeScript checks, HTTP and SMTP integration tests, and browser tests. To run the Chromium checks alone, omit TEST_WEBKIT. Set TEST_CHROMIUM_PATH if using an existing Chromium executable. Use a clean checkout with no live credentials. Optional CAPTURE_DIR stores full-page browser test images locally. The test servers use only loopback and the SMTP sink discards all messages on exit.
 
-To learn more about Next.js, take a look at the following resources:
+## Project inquiries
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+POST /api/inquiry expects a same-origin JSON request. Set the following server-only variables in the intended deployment environment. Keep real values out of source control and client-side code.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Variable | Use |
+| --- | --- |
+| SMTP_HOST | Outgoing server confirmed with the existing mail provider |
+| SMTP_PORT | 465 with implicit TLS or the provider’s STARTTLS submission port, usually 587 |
+| SMTP_USER | Authorized sending account |
+| SMTP_PASS | SMTP credential for that account |
+| SMTP_FROM | Verified sender address without a display name |
 
-## Deploy on Vercel
+The Spacemail configuration uses `mail.spacemail.com` on port `465` with implicit TLS. Use the full authenticated sending address for SMTP_USER and SMTP_FROM. Store SMTP_PASS as a sensitive server setting. Keep real credentials out of preview branches with untrusted code. For a controlled test, use a protected preview restricted to the reviewed branch. Verify the test in the recipient inbox and check the address selected by Reply. The optional SMTP_SECURE setting is only needed for implicit TLS on a nonstandard port.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The recipient is fixed to wyatt@nodaksolutions.com. The visitor address goes in Reply-To. A successful response requires SMTP acceptance. Rejected or unconfirmed delivery leaves the draft in the form. The endpoint validates input, limits the streamed request size, checks the origin, rejects a populated honeypot, and limits repeated submissions per warm server process. Use hosting-level rate controls for enforcement across instances if needed. The form does not store inquiry details in a database or send them to analytics.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Web analytics
+
+Enable standard Web Analytics in the existing Vercel project before deploying the release. The client loads only for a Vercel production build on the canonical www origin. It tracks page views for the six public routes. The filter drops custom events, URL fragments and query parameters except the single shared campaign tag `utm_source=outreach`. Use `https://www.nodaksolutions.com/?utm_source=outreach` when sharing a campaign link. Keep personal identifiers out of links. Verify the first page view and the outreach source in the dashboard after launch.
+
+## Routes and content
+
+- Keep www.nodaksolutions.com as the canonical host. The homepage preserves #home, #services, #about and #contact and adds #work and #process.
+- Update project descriptions and image references in constants/projects.ts. Keep the original screenshot files available for the enlarge dialog. The normal page uses responsive images.
+- Use constants/services.ts for service names, links and summaries, and app/services/guides.ts for the full content. The automation example is illustrative and uses local sample data.
+- Keep lib/metadata.ts in sync with these routes. It drives page metadata, sharing cards and the sitemap. Development and Vercel preview builds are marked noindex.
+- Fonts, licenses and images are local. The shared header and footer use `public/nodak-solutions-logo.svg`. It embeds the original bison artwork and uses outlined Saira lettering at 700 for NODAK and 650 for SOLUTIONS. Keep the prior WebP URL available. The favicon is unchanged.
+- Display headings use Saira 550. Body and button copy use DM Sans, and small section labels use DM Mono. The Latin WOFF2 is from `@fontsource-variable/saira` 5.3.1. Link previews use a static WOFF instance of the same font at 550.
