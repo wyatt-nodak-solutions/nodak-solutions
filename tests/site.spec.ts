@@ -167,7 +167,7 @@ for (const [i, path] of routes.entries()) {
   );
 }
 
-test("the opening fits the screen and the portfolio follows the card width", async ({
+test("the opening fits the screen and case study links align below the descriptions", async ({
   page,
 }, info) => {
   await page.goto("/");
@@ -198,9 +198,10 @@ test("the opening fits the screen and the portfolio follows the card width", asy
           const link = el.querySelector(".under")!.getBoundingClientRect();
           const desc = el.querySelector("p")!.getBoundingClientRect();
           return {
-            beside: link.left >= h3.right && link.top < h3.bottom &&
-              link.bottom <= desc.top + 1,
-            below: link.top >= desc.bottom && Math.abs(link.left - h3.left) < 1,
+            top: link.top,
+            gap: link.top - desc.bottom,
+            aligned: Math.abs(link.left - h3.left) < 1 && Math.abs(link.left - desc.left) < 1,
+            fits: link.right <= el.getBoundingClientRect().right + 1,
           };
         }),
       };
@@ -219,8 +220,13 @@ test("the opening fits the screen and the portfolio follows the card width", asy
     }
     expect.soft(new Set(layout.pads).size, label).toBe(1);
     if (width >= 871) expect.soft(Math.abs(layout.introOffset), label).toBeLessThan(1);
+    expect(layout.cards, label).toHaveLength(2);
     for (const card of layout.cards) {
-      expect.soft(width === 320 || width === 701 ? card.below : card.beside, label).toBe(true);
+      expect.soft(card.gap, label).toBeGreaterThanOrEqual(15);
+      expect.soft(card.aligned && card.fits, label).toBe(true);
+    }
+    if (width > 700) {
+      expect.soft(Math.abs(layout.cards[0].top - layout.cards[1].top), label).toBeLessThan(1);
     }
   }
 });
@@ -323,6 +329,11 @@ test("portfolio shows the editor first and credits the original catalog", async 
   await expect(page.locator("#work .fargo img")).toHaveAttribute(
     "src", /proof-desktop-pc55-editor/,
   );
+  for (const path of routes.slice(1, 3)) {
+    const card = page.locator(`#work a.project[href="${path}"]`);
+    await expect(card.locator(".caption .under")).toHaveText("View case study");
+    await expect(card.locator('.caption .under svg[aria-hidden="true"]')).toBeVisible();
+  }
   await page.goto("/work/fargo-apparel");
   await expect(page.locator(".tabs [aria-pressed=true]")).toHaveText("Design Proof");
   await expect(page.locator(".prose")).toContainText("33 product families");

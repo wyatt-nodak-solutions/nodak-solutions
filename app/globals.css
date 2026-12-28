@@ -408,21 +408,21 @@ nav a:hover,
   object-fit: cover;
 }
 .projects .project {
-  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
 }
 .caption {
   margin-top: 1.6rem;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 0.5rem 0.875rem;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
 }
 .caption h3 {
   font-size: clamp(1.65rem, 2.2vw, 2.13rem);
 }
 .caption p {
-  grid-column: 1 / -1;
-  margin: 0;
+  margin: 0.44rem 0 1rem;
   font-size: 1.0625rem;
 }
 .under,
@@ -439,22 +439,33 @@ nav a:hover,
   font-size: 1rem;
 }
 .caption .under {
-  grid-area: 1 / 2;
-  justify-self: end;
-  line-height: 1.25;
+  /* Keep the links level when one description wraps to a second line. */
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  line-height: 1.35;
+  color: var(--blue);
+  text-decoration: none;
 }
-/* Stack only when this card, at the reader’s font size, needs the space. */
-@container (max-width: 19.5rem) {
-  .caption {
-    grid-template-columns: minmax(0, 1fr);
+.caption .under svg {
+  width: 1.16em;
+  height: 1.16em;
+  flex: none;
+}
+.project:is(:hover, :focus-visible) .under {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 0.27em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .caption .under svg {
+    transition: transform 0.18s ease;
   }
-  .caption .under {
-    grid-area: auto;
-    justify-self: start;
-    margin-top: 0.3rem;
+  .project:is(:hover, :focus-visible) .under svg {
+    transform: translateX(0.18em);
   }
 }
-.project:hover .under,
 .service:hover .under {
   color: var(--blue);
 }

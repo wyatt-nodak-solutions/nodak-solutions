@@ -153,7 +153,18 @@ export default function Home() {
               <div className="caption">
                 <h3>{p.name}</h3>
                 <p>{p.label}</p>
-                <span className="under">View case study</span>
+                <span className="under">
+                  <span>View case study</span>
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path
+                      d="M2.5 10H17.5M11.5 4L17.5 10L11.5 16"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </span>
               </div>
             </Link>
           ))}
