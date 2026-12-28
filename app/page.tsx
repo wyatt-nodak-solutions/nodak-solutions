@@ -6,7 +6,13 @@ import { services, type ServiceId } from "@/constants/services";
 import { email } from "@/constants/navigation";
 import { origin, pageMetadata } from "@/lib/metadata";
 
-export const metadata = pageMetadata("/");
+export const metadata = {
+  ...pageMetadata("/"),
+  verification:
+    process.env.VERCEL_ENV === "production"
+      ? { google: "v9eYzL2yaKkl4YIdKmwVrCFrObOrAVJI7wHPbnYnjKg" }
+      : undefined,
+};
 
 const steps = [
   [
