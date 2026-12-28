@@ -17,7 +17,10 @@ export async function GET(
   const page = Object.values(pages).find((p) => p.card === card);
   if (!page) return new Response(null, { status: 404 });
   // The static WOFF carries the same 550 outlines as the website's variable font.
-  const font = await readFile(join(process.cwd(), "app/share/saira-550.woff"));
+  const [font, wordmark] = await Promise.all([
+    readFile(join(process.cwd(), "app/share/saira-550.woff")),
+    readFile(join(process.cwd(), "app/share/wordmark.png")),
+  ]);
   return new ImageResponse(
     <div
       style={{
@@ -35,11 +38,19 @@ export async function GET(
         style={{
           display: "flex",
           justifyContent: "space-between",
+          alignItems: "center",
           fontSize: 33,
           letterSpacing: -1,
         }}
       >
-        <span>NoDak Solutions</span>
+        {/* ImageResponse embeds the local logo directly in the static card. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={`data:image/png;base64,${wordmark.toString("base64")}`}
+          alt="NoDak Solutions"
+          width={258}
+          height={78}
+        />
         <span style={{ color: "#a1b4cf" }}>Fargo, ND</span>
       </div>
       <div
@@ -54,7 +65,7 @@ export async function GET(
         style={{
           display: "flex",
           flexDirection: "column",
-          marginTop: 85,
+          marginTop: 65,
           lineHeight: 1.12,
           letterSpacing: "-0.027em",
           fontSize: page.lines[1].length > 19 ? 79 : 94,

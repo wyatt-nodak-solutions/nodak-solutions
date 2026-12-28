@@ -64,7 +64,7 @@ const studio = {
   legalName: "NoDak Solutions LLC",
   url: origin,
   email,
-  logo: origin + "/nodak-solutions-logo.svg",
+  logo: origin + "/bison-512.png",
   founder: { "@type": "Person", name: "Wyatt Cuypers" },
   address: {
     "@type": "PostalAddress",

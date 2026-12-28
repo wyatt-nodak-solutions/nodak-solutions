@@ -51,7 +51,7 @@ export function pageMetadata(path: keyof typeof pages): Metadata {
   const { title: label, description, card, lines } = pages[path];
   const title = label + " | NoDak Solutions";
   const image = {
-    url: origin + "/share/" + card,
+    url: origin + "/share/" + card + "?v=bison",
     width: 1200,
     height: 630,
     alt: "NoDak Solutions · " + lines.join(" "),

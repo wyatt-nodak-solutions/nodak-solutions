@@ -55,6 +55,18 @@ for (const [i, path] of routes.entries()) {
       for (const logo of await logos.all()) {
         await expect(logo).toHaveAttribute("src", "/nodak-solutions-logo.svg");
       }
+      for (const [rel, href] of [
+        ["icon", "/favicon-96x96.png"],
+        ["icon", "/favicon.ico"],
+        ["icon", "/icon.svg"],
+        ["apple-touch-icon", "/apple-touch-icon.png"],
+        ["mask-icon", "/safari-pinned-tab.svg"],
+        ["manifest", "/manifest.webmanifest"],
+      ]) {
+        await expect(
+          page.locator(`head link[rel="${rel}"][href="${href}"]`),
+        ).toHaveCount(1);
+      }
       const headings = page.locator("main :is(h1, h2, h3):not(.kicker)");
       expect(
         await headings.evaluateAll((nodes) =>
@@ -71,9 +83,7 @@ for (const [i, path] of routes.entries()) {
         const identity = await page
           .locator('script[type="application/ld+json"]')
           .textContent();
-        expect(JSON.parse(identity!).logo).toBe(
-          origin + "/nodak-solutions-logo.svg",
-        );
+        expect(JSON.parse(identity!).logo).toBe(origin + "/bison-512.png");
       }
       expect(
         new URL(
@@ -365,6 +375,36 @@ test("a failed inquiry keeps the draft and a retry reaches local SMTP", async ({
   await expect(page.getByLabel("Your name")).toHaveValue("");
 });
 
+test("bison favicons and phone shortcuts are available at the declared sizes", async ({
+  request,
+}) => {
+  const manifest = await (await request.get("/manifest.webmanifest")).json();
+  expect(manifest.name).toBe("NoDak Solutions");
+  expect(manifest.icons).toHaveLength(3);
+  expect(manifest.icons).toContainEqual(
+    expect.objectContaining({ purpose: "maskable", sizes: "512x512" }),
+  );
+  for (const { src, sizes } of [
+    { src: "/favicon-96x96.png", sizes: "96x96" },
+    { src: "/apple-touch-icon.png", sizes: "180x180" },
+    ...manifest.icons,
+  ]) {
+    const response = await request.get(src);
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toMatch(/image\/png/);
+    const png = await response.body();
+    expect(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`).toBe(sizes);
+  }
+  const ico = await (await request.get("/favicon.ico")).body();
+  expect(ico.readUInt16LE(4)).toBe(3);
+  expect([ico[6], ico[22], ico[38]]).toEqual([16, 32, 48]);
+  for (const src of ["/icon.svg", "/safari-pinned-tab.svg"]) {
+    const svg = await request.get(src);
+    expect(svg.headers()["content-type"]).toMatch(/image\/svg\+xml/);
+    expect(await svg.text()).toContain("NoDak Solutions");
+  }
+});
+
 test("sitemap, social previews and fallback pages", async ({
   request,
   page,
@@ -383,7 +423,11 @@ test("sitemap, social previews and fallback pages", async ({
       .locator('meta[property="og:image"]')
       .getAttribute("content"))!;
     expect(url.startsWith(origin + "/share/")).toBeTruthy();
-    const response = await request.get(new URL(url).pathname);
+    await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
+      "content",
+      url,
+    );
+    const response = await request.get(url.slice(origin.length));
     expect(response.status()).toBe(200);
     expect(response.headers()["content-type"]).toMatch(/image\/png/i);
     const bytes = await response.body();
