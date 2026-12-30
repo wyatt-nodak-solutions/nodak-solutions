@@ -56,16 +56,18 @@ for (const [i, path] of routes.entries()) {
         await expect(logo).toHaveAttribute("src", "/nodak-solutions-logo.svg");
       }
       for (const [rel, href] of [
-        ["icon", "/favicon-96x96.png"],
-        ["icon", "/favicon.ico"],
-        ["icon", "/icon.svg"],
-        ["apple-touch-icon", "/apple-touch-icon.png"],
-        ["mask-icon", "/safari-pinned-tab.svg"],
+        ["icon", "/favicon-96x96.png?v=bison-09-2"],
+        ["icon", "/favicon.ico?v=bison-09-2"],
+        ["icon", "/icon.svg?v=bison-09-2"],
+        ["apple-touch-icon", "/apple-touch-icon.png?v=bison-09-2"],
+        ["mask-icon", "/safari-pinned-tab.svg?v=bison-09-2"],
         ["manifest", "/manifest.webmanifest"],
       ]) {
         await expect(
           page.locator(`head link[rel="${rel}"][href="${href}"]`),
         ).toHaveCount(1);
+        const asset = await page.request.get(href);
+        expect(asset.status()).toBe(200);
       }
       const headings = page.locator("main :is(h1, h2, h3):not(.kicker)");
       expect(
@@ -481,8 +483,8 @@ test("bison favicons and phone shortcuts are available at the declared sizes", a
     expect.objectContaining({ purpose: "maskable", sizes: "512x512" }),
   );
   for (const { src, sizes } of [
-    { src: "/favicon-96x96.png", sizes: "96x96" },
-    { src: "/apple-touch-icon.png", sizes: "180x180" },
+    { src: "/favicon-96x96.png?v=bison-09-2", sizes: "96x96" },
+    { src: "/apple-touch-icon.png?v=bison-09-2", sizes: "180x180" },
     ...manifest.icons,
   ]) {
     const response = await request.get(src);
@@ -491,10 +493,10 @@ test("bison favicons and phone shortcuts are available at the declared sizes", a
     const png = await response.body();
     expect(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`).toBe(sizes);
   }
-  const ico = await (await request.get("/favicon.ico")).body();
+  const ico = await (await request.get("/favicon.ico?v=bison-09-2")).body();
   expect(ico.readUInt16LE(4)).toBe(3);
   expect([ico[6], ico[22], ico[38]]).toEqual([16, 32, 48]);
-  for (const src of ["/icon.svg", "/safari-pinned-tab.svg"]) {
+  for (const src of ["/icon.svg?v=bison-09-2", "/safari-pinned-tab.svg?v=bison-09-2"]) {
     const svg = await request.get(src);
     expect(svg.headers()["content-type"]).toMatch(/image\/svg\+xml/);
     expect(await svg.text()).toContain("NoDak Solutions");
